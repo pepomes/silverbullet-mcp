@@ -1,0 +1,25 @@
+services:
+  silverbullet-mcp:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - MCP_TRANSPORT=streamable-http
+      - MCP_HOST=0.0.0.0
+      - MCP_PORT=3002
+      - SB_URL=http://silverbullet-silverbullet-1:3000
+    networks:
+      - proxy
+    labels:
+      - caddy=sb-mcp.pomes.fr
+      - caddy.reverse_proxy={{upstreams 3002}}
+      - caddy.encode=zstd gzip
+      - caddy.header.Strict-Transport-Security="max-age=31536000; includeSubDomains; preload"
+      - caddy.header.X-Content-Type-Options="nosniff"
+      - caddy.header.Referrer-Policy="no-referrer-when-downgrade"
+      - caddy.header.X-Frame-Options="SAMEORIGIN"
+
+networks:
+  proxy:
+    name: proxy
+    external: true
